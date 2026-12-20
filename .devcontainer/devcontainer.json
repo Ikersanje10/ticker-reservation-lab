@@ -1,0 +1,6 @@
+{
+  "name": "Reservation Backend",
+  "dockerComposeFile": "compose.yaml",
+  "service": "backend",
+  "workspaceFolder": "/app"
+}

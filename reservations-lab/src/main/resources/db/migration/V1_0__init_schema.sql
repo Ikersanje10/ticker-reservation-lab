@@ -1,0 +1,5 @@
+CREATE TABLE events (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name TEXT NOT NULL,
+    capacity INTEGER NOT NULL CHECK (capacity > 0)
+);
