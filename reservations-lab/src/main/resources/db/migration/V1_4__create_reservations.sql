@@ -1,0 +1,5 @@
+CREATE TABLE reservations (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id BIGINT NOT NULL REFERENCES events(id),
+    seats INTEGER NOT NULL CHECK (seats > 0)
+);

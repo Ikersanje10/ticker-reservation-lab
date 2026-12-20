@@ -1,0 +1,1 @@
+ALTER TABLE events RENAME COLUMN capacity to event_capacity;
