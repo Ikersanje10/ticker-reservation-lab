@@ -10,4 +10,6 @@ public interface ReservationsRepository {
     Reservation save(Reservation reservation);
 
     Optional<Reservation> findByIdempotencyKey(UUID idempotencyKey);
+
+    void lockIdempotencyKey(UUID idempotencyKey);
 }

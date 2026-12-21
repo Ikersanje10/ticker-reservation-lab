@@ -10,6 +10,10 @@ services:
     volumes:
       - ../reservations-lab:/app
     command: sleep infinity
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # nombre que apunta a tu máquina
+    environment:
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal   # dónde conectarse
 
   postgresql:
     image: postgres:18

@@ -32,6 +32,11 @@ public class ReservationsJpaRepositoryImp implements ReservationsRepository {
 
     }
 
+    @Override
+    public void lockIdempotencyKey(UUID idempotencyKey) {
+        reservationsJpaRepository.lockIdempotencyKey(idempotencyKey);
+    }
+
     public Reservation toDomain(ReservationsEntity reservationsEntity) {
         Reservation reservation = new Reservation(reservationsEntity.getSeats(), reservationsEntity.getEvent_id(),
                 reservationsEntity.getIdempotencyKey());

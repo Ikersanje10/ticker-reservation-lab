@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import io.github.ikersanje10.reservationslab.domain.exception.EventAlreadyExistException;
 import io.github.ikersanje10.reservationslab.domain.exception.EventNotFoundException;
+import io.github.ikersanje10.reservationslab.domain.exception.IdempotencyConflictException;
 import io.github.ikersanje10.reservationslab.domain.exception.NotEnoughCapacityException;
 
 @RestControllerAdvice
@@ -25,8 +26,8 @@ public class EventControllerAdvice {
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage()));
     }
 
-    @ExceptionHandler(NotEnoughCapacityException.class)
-    public ResponseEntity<ProblemDetail> handleNotEnoughCapacity(NotEnoughCapacityException ex) {
+    @ExceptionHandler({NotEnoughCapacityException.class, IdempotencyConflictException.class})
+    public ResponseEntity<ProblemDetail> handleConflict(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage()));
     }

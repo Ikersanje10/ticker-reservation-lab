@@ -9,12 +9,14 @@ import org.springframework.stereotype.Service;
 import io.github.ikersanje10.reservationslab.application.dto.CreateEventCommand;
 import io.github.ikersanje10.reservationslab.domain.exception.EventAlreadyExistException;
 import io.github.ikersanje10.reservationslab.domain.exception.EventNotFoundException;
+import io.github.ikersanje10.reservationslab.domain.exception.IdempotencyConflictException;
 import io.github.ikersanje10.reservationslab.domain.exception.NotEnoughCapacityException;
 import io.github.ikersanje10.reservationslab.domain.model.Event;
 import io.github.ikersanje10.reservationslab.domain.model.Reservation;
 import io.github.ikersanje10.reservationslab.domain.repository.EventRespository;
 import io.github.ikersanje10.reservationslab.domain.repository.ReservationsRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EventService {
@@ -47,11 +49,16 @@ public class EventService {
         return eventRespository.save(new Event(payload.name(), payload.capacity()));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Reservation reservation(Long id, int seats, UUID idempotencyKey) {
+        reservationsRepository.lockIdempotencyKey(idempotencyKey);
         Optional<Reservation> alreadyExistReservation = reservationsRepository.findByIdempotencyKey(idempotencyKey);
         if (alreadyExistReservation.isPresent()) {
-            return alreadyExistReservation.get();
+            Reservation existing = alreadyExistReservation.get();
+            if (!id.equals(existing.getEvent_id()) || seats != existing.getSeats()) {
+                throw new IdempotencyConflictException();
+            }
+            return existing;
         }
 
         int updated = eventRespository.updateEventCapacity(id, seats);
