@@ -1,5 +1,7 @@
 package io.github.ikersanje10.reservationslab.infraestructura.persistence;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,12 +22,16 @@ public class ReservationsEntity {
     @Column(name = "event_id", nullable = false)
     private Long event_id;
 
+    @Column(name = "idempotency_key", unique = true)
+    private UUID idempotencyKey;
+
     public ReservationsEntity() {
     }
 
-    public ReservationsEntity(Integer seats, Long event_id) {
+    public ReservationsEntity(Integer seats, Long event_id, UUID idempotencyKey) {
         this.seats = seats;
         this.event_id = event_id;
+        this.idempotencyKey = idempotencyKey;
     }
 
     public Long getId() {
@@ -50,6 +56,14 @@ public class ReservationsEntity {
 
     public void setEvent_id(Long event_id) {
         this.event_id = event_id;
+    }
+
+    public UUID getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(UUID idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
     }
 
 }

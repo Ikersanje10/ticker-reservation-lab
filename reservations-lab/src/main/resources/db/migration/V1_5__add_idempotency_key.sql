@@ -1,0 +1,1 @@
+ALTER TABLE reservations ADD idempotency_key UUID;

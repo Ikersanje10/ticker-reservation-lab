@@ -1,6 +1,8 @@
 package io.github.ikersanje10.reservationslab.application.service;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -46,7 +48,12 @@ public class EventService {
     }
 
     @Transactional
-    public Reservation reservation(Long id, int seats) {
+    public Reservation reservation(Long id, int seats, UUID idempotencyKey) {
+        Optional<Reservation> alreadyExistReservation = reservationsRepository.findByIdempotencyKey(idempotencyKey);
+        if (alreadyExistReservation.isPresent()) {
+            return alreadyExistReservation.get();
+        }
+
         int updated = eventRespository.updateEventCapacity(id, seats);
         if (updated == 0) {
             if (!eventRespository.existById(id)) {
@@ -55,6 +62,6 @@ public class EventService {
             throw new NotEnoughCapacityException(id);
         }
 
-        return reservationsRepository.save(new Reservation(seats, id));
+        return reservationsRepository.save(new Reservation(seats, id, idempotencyKey));
     }
 }
